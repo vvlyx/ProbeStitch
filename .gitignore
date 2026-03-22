@@ -1,0 +1,17 @@
+# Go build
+bin/
+*.exe
+*.out
+*.test
+*.csv
+
+
+# Go modules
+vendor/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

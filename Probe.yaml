@@ -1,0 +1,59 @@
+- name: HTTP
+  rarity: 1
+  network: tcp,tls
+  ports: 80,443,8080-8090,8443,5001,50001,4433,7547,4567
+  data: "GET / HTTP/1.1\r\nHost: ${host}\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0\r\nAccept-Language: zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2\r\nAccept: */*\r\n\r\n"
+
+- name: RDP
+  rarity: 4
+  network: tcp
+  ports: 3389,3390,33890,3388,9999
+  data: "\x03\0\0*%\xe0\0\0\0\0\0Cookie: mstshash=port\r\n\x01\0\x08\0\x03\0\0\0"
+
+- name: CASSANDRA
+  rarity: 1
+  network: tcp
+  ports: '9042,9160'
+  data: "\x04\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00"
+
+- name: DCERPC
+  rarity: 1
+  network: tcp
+  ports: 135,49152-49156,49660-49670,2103-2107
+  data: "\x05\0\x0b\x03\x10\0\0\0\x48\0\0\0\x01\0\0\0\xb8\x10\xb8\x10\0\0\0\0\x01\0\0\0\0\0\x01\0\x01\x23\x45\x67\x89\xab\xcd\xef\x01\x23\x45\x67\x89\xab\xcd\xef\xe7\x03\0\0\xfe\xdc\xba\x98\x76\x54\x32\x10\x01\x23\x45\x67\x89\xab\xcd\xef\xe7\x03\0\0"
+
+- name: SMTP
+  rarity: 1
+  network: tcp,tls
+  ports: 25,587,26,465,2525
+  data: "EHLO\r\n"
+
+- name: ORCLE
+  rarity: 1
+  network: tcp
+  ports: "1521"
+  data: "\0Z\0\0\x01\0\0\0\x016\x01,\0\0\x08\0\x7F\xFF\x7F\x08\0\0\0\x01\0 \0:\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\04\xE6\0\0\0\x01\0\0\0\0\0\0\0\0(CONNECT_DATA=(COMMAND=version))"
+
+- name: RPCCheck
+  rarity: 1
+  network: tcp
+  ports: "81,111,199,514,544,710,711,1433,2049,4045,4999,7000,8307,8333,17007,32750-32810,38978"
+  data: "\x80\x00\x00\x28\x72\xfe\x1d\x13\x00\x00\x00\x00\x00\x00\x00\x02\x00\x01\x86\xa0\x00\x01\x97\x7c\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+
+- name: DNS
+  rarity: 1
+  network: udp
+  ports: 53,10001
+  data: "\x00\x00\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x03www\x06google\x03com\x00\x00\x01\x00\x01"
+
+- name: NBTStat
+  network: udp
+  rarity: 4
+  ports: "137"
+  data: "\x80\xf0\0\x10\0\x01\0\0\0\0\0\0\x20\x43\x4bAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\0\0\x21\0\x01"
+
+- name: MDNS
+  rarity: 1
+  network: udp
+  ports: "5353, 7681"
+  data: "\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x09\x5f\x73\x65\x72\x76\x69\x63\x65\x73\x07\x5f\x64\x6e\x73\x2d\x73\x64\x04\x5f\x75\x64\x70\x05\x6c\x6f\x63\x61\x6c\x00\x00\x0c\x80\x01"
