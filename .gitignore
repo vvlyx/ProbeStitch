@@ -4,6 +4,8 @@ bin/
 *.out
 *.test
 *.csv
+*.txt
+*.xlsx
 
 
 # Go modules
@@ -15,3 +17,4 @@ vendor/
 
 # OS
 .DS_Store
+dist/

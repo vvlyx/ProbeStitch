@@ -1,0 +1,125 @@
+- protocol: http
+  tls: https
+  rules: 
+    - regular: ^HTTP/[1|2]\.?\d? \d+ (.*)\r?\n
+
+- protocol: rtsp
+  rules: 
+    - regular: ^RTSP/1\.0 \d+ (.*)\r?\n
+
+- protocol: ssh
+  rules: 
+    - regular: ^SSH-([\d.]+)-([\d.]+)
+    - regular: ^SSH-(\d[\d.]+)
+    - regular: ^sshd\x3a SSH Secure Shell
+    - regular: ^SSH-([\d.]+)-OpenSSH_
+
+- protocol: ftp
+  rules:
+    - regular: ^220[\x20-\x7E]*FTPd?[\x20-\x7E]*\r?\n
+    - regular: ^220 Welcome! Please note that all activity is logged.
+    - regular: ^220-FileZilla Server
+    - regular: ^220 Operation successful
+    - regular: ^220-This is a Forest.on.Line server.
+
+- protocol: rdp
+  rules:
+    - regular: ^\x03\x00.{2}\x0e\xd0\x00\x00.{2}\x00\x03\x00\x08\x00
+
+- protocol: docker-swarm
+  rules:
+    - regular: ^\x00\x00\x00\x04\x00\x00\x00\x00\x00\x00\x00\x04\x08\x00\x00\x00\x00\x00\x00\x0e\xff\xf1
+
+- protocol: rsync
+  rules:
+    - regular: ^@RSYNCD\x3a (\d+)
+
+- protocol: pop3
+  tls: pop3s
+  rules:
+    - regular: ^\+OK[\x20-\x7E]*POP3[\x20-\x7E]*\r?\n
+    - regular: ^\+OK Dovecot[\x20-\x7E]* ready\.
+    - regular: ^\+OK Hello there\.
+    - regular: ^\+OK <[\x20-\x7E]*>
+    - regular: ^\+OK [\x20-\x7E]* ready\.
+
+- protocol: smtp
+  tls: smtps
+  rules: 
+    - regular: ^220[\x20-\x7E]*E?SMTP[\x20-\x7E]*\r?\n
+    - regular: ^220 [a-zA-Z0-9][-a-zA-Z0-9]*(\.[a-zA-Z0-9][-a-zA-Z0-9]*)+ Service ready
+    - regular: ^554 SMTP synchronization error\r\n
+    - regular: ^554-[a-zA-Z0-9][-a-zA-Z0-9]*(\.[a-zA-Z0-9][-a-zA-Z0-9]*)+\r?\n
+    - regular: ^554 [0-9]\.[0-9]\.[0-9] Access denied
+    - regular: ^572 Relay not authorized
+    - regular: ^220 Generic MTA ready
+    - regular: ^220\s+[a-zA-Z0-9][-a-zA-Z0-9]*(\.[a-zA-Z0-9][-a-zA-Z0-9]*)+\r?\n
+
+- protocol: imap
+  tls: imaps
+  rules:
+    - regular: ^\* OK[\x20-\x7E]*IMAP[\x20-\x7E]*\r?\n
+    - regular: ^\* OK Waiting for authentication process to respond
+
+- protocol: cassandra
+  rules:
+    - regular: ^[\x00-\xff]{15}Invalid or unsupported protocol version
+
+- protocol: rpcbind
+  bind: RPCCheck
+  rules:
+    - regular: ^\x80\0\0.\x72\xfe\x1d\x13\0\0\0\x01\0\0\0\0\0\0\0
+    
+- protocol: nfs
+  bind: NFSCall
+  rules:
+    - regular: \x80\x00\x00\x18\x03T\$\xa8\x00\x00\x00\x01\x00\x00\x00
+
+
+- protocol: oracle
+  rules:
+    - regular: ^\0.\0\0[\x02\x04]\0\0\0.*TNSLSNR for ([-.+/ \w]{2,24})\x3a Version ([-\d.]+) - Production
+    - regular: ^\0\x20\0\0\x02\0\0\0\x016\0\0\x08\0\x7f\xff\x01\0\0\0\0\x20
+    - regular: ^\+\0\0\0$
+    - regular: ^..\0\0\x04\0\0\0\"\0..\(DESCRIPTION=\(TMP=\)\(VSNNUM=\d+\)\(ERR=\d+\)\(ERROR_STACK=\(ERROR=\(CODE=\d+\)\(EMFI=4\)\)
+    - regular: ^..\0\0\x04\0\0\0\"\0..\(DESCRIPTION=\(ERR=12504\)\)\0
+    - regular: ^\0.\0\0[\x02\x04]\0\0\0.*\([ABD-Z]
+
+- protocol: netbios
+  rules:
+    - regular: ^\x80\xf0[\x84|\x85]\0\0\0\0\x01\0\0\0\0 CKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\0\0!\0\x01
+
+- protocol: socks5
+  rules:
+    - regular: ^\x05[\x00-\x02|\xff]$
+    - regular: ^\x05\0\x05[\x00-\x08]
+
+- protocol: dcerpc
+  rules: 
+    - regular: ^\x05\x00[\x00-\x0d][\x00-\x03]\x10\x00\x00\x00
+
+- protocol: sip
+  rules: 
+    - regular: ^SIP/[1-2]\.?\d? \d+ (.*)\r?\n
+
+- protocol: snmp
+  rules:
+    - regular: ^\x30[\x00-\xff]\x02\x01[\x00-\x04]
+    - regular: ^\x30(?:(?P<len_short>[\x00-\x7f])|(?P<len_long>\x82[\x00-\xff]{2}))\x02\x01\x03
+
+- protocol: vnc
+  rules:
+    - regular: ^RFB 00(\d)\.(\d{3})\x0a
+
+- protocol: dns
+  rules: 
+    - regular: ^\x00\x00([\x00-\xff]{10})\x03www\x06google\x03com
+    - regular: ^\x00\x00[\x80-\x94][\x01-\xff]\x00\x00\x00\x00\x00\x00\x00\x00
+    - regular: ^\x00\x0c\xffS[\xc0-\xcf][\x00-\xff]\x00\x00\x00\x00\x00\x00\x00\x00
+
+- protocol: telnet
+  rules:
+    - regular: ^\xff[\xfb\xfd][\x01\x18]\xff[\xfb\xfd][\x00-\xff]
+    - regular: ^\x0a\x0aWelcome to
+    - regular: ^Password\x3a
+    - regular: ^\xff[\xfb\xfd][\x01\x18]

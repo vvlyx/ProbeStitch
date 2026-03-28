@@ -8,9 +8,72 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
+
+var (
+	defaultProtocol = `
+- protocol: http
+  tls: https
+  rules: 
+    - regular: ^HTTP/[1|2]\.?\d? \d+ (.*)\r?\n
+- protocol: ssh
+  rules: 
+    - regular: ^SSH-([\d.]+)-([\d.]+)
+    - regular: ^SSH-(\d[\d.]+)
+    - regular: ^sshd\x3a SSH Secure Shell
+    - regular: ^SSH-([\d.]+)-OpenSSH_
+- protocol: rdp
+  rules:
+    - regular: ^\x03\x00.{2}\x0e\xd0\x00\x00.{2}\x00\x03\x00\x08\x00
+
+`
+
+	defaultProbe = `
+- name: HTTP
+  rarity: 1
+  network: tcp,tls
+  ports: 80,443,8080-8090,8443,5001,50001,4433,7547,4567
+  data: "GET / HTTP/1.1\r\nHost: ${host}\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0\r\nAccept-Language: zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2\r\nAccept: */*\r\n\r\n"
+
+- name: RDP
+  rarity: 4
+  network: tcp
+  ports: 3389,3390,33890,3388,9999,443
+  data: "\x03\0\0*%{e0\0\0\0\0\0Cookie: mstshash=port\r\n\x01\0\x08\0\x03\0\0\0"
+`
+)
+
+func init() {
+	// 检查并创建rules目录
+	rulesDir := "rules"
+	if err := os.MkdirAll(rulesDir, 0755); err != nil {
+		log.Printf("创建rules目录失败: %v", err)
+		return
+	}
+
+	// 检查并创建Probe.yaml文件
+	probeFile := filepath.Join(rulesDir, "Probe.yaml")
+	if _, err := os.Stat(probeFile); os.IsNotExist(err) {
+		if err := os.WriteFile(probeFile, []byte(strings.TrimSpace(defaultProbe)), 0644); err != nil {
+			log.Printf("创建Probe.yaml文件失败: %v", err)
+		} else {
+			log.Printf("已创建默认Probe.yaml文件: %s", probeFile)
+		}
+	}
+
+	// 检查并创建Protocol.yaml文件
+	protocolFile := filepath.Join(rulesDir, "Protocol.yaml")
+	if _, err := os.Stat(protocolFile); os.IsNotExist(err) {
+		if err := os.WriteFile(protocolFile, []byte(strings.TrimSpace(defaultProtocol)), 0644); err != nil {
+			log.Printf("创建Protocol.yaml文件失败: %v", err)
+		} else {
+			log.Printf("已创建默认Protocol.yaml文件: %s", protocolFile)
+		}
+	}
+}
 
 type Config struct {
 	Targets      []string
@@ -31,8 +94,8 @@ func main() {
 		concurrent   = flag.Int("c", 1000, "并发数，默认为1000")
 		timeout      = flag.Int("timeout", 2, "超时时间(秒)")
 		proxy        = flag.String("proxy", "", "代理地址")
-		probeFile    = flag.String("probe", "Probe.yaml", "探针文件路径")
-		protocolFile = flag.String("protocol", "Protocol.yaml", "协议指纹文件路径")
+		probeFile    = flag.String("probe", "rules/Probe.yaml", "探针文件路径")
+		protocolFile = flag.String("protocol", "rules/Protocol.yaml", "协议指纹文件路径")
 		targetFile   = flag.String("l", "", "以文件形式进行输入目标，一行一个")
 		outputFile   = flag.String("o", "", "把结果输出到文件中，可以json文件也可以csv文件，如果是txt文件，直接把回调输出的内容写入即可")
 		hostAlive    = flag.Bool("alive", false, "扫描前先检测主机存活(使用ping)")
